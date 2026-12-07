@@ -1,17 +1,18 @@
 # komitku
 
-A new Flutter project.
+A lightweight, offline-first daily task and productivity app built with **flutter**, designed to help you organize your daily to-do lists and stay consistent with your goals.
 
-## Getting Started
+## Key Features
+* **Daily Task Management:** Easily create, update, complete, and delete daily task.
+* **Offline-First Storage:** All tasks are stored locally and securely on your device.
+* **Reactive State Management:** Smoot and predictable UI updates powered by Riverpood.
+* **Clean & Minimalist UI:** Distraction-free interface focused on quick task logging.
 
-This project is a starting point for a Flutter application.
+## Tech Stack
+* **Framework:** [Flutter](https://flutter.dev) & [Dart](https://dart.dev)
+* **State Management:** [Riverpood](https://riverpood.dev)
+* **Local Database:** [SQLite('sqflite')](https://pub.dev)
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Target Users
+* **Students & Freelancers:** Individuals who need a fast and zero-distraction.
+* **Offline-First Users:** People who want instant access to their tasks without internet.

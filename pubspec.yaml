@@ -34,6 +34,10 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -45,17 +49,31 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+  flutter_launcher_icons: 0.14.4
 flutter:
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+  - assets/images/bg.jpg
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+
+  image_path: "assets/icons/logo.png"
+
+  min_sdk_android: 21
+
+  adaptive_icon_background: "#172A26"
+  adaptive_icon_foreground: "assets/icons/logo.png"
+
+  remove_alpha_ios: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:
