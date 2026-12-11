@@ -118,15 +118,15 @@ class _DirectoryLabelText extends ConsumerWidget {
     final selectedId = ref.watch(selectedDirectoryProvider);
     final directories = ref.watch(directoryProvider);
 
-    final label = selectedId == null
-        ? 'ALL TASKS'
-        : directories
-              .firstWhere(
-                (d) => d.id == selectedId,
-                orElse: () => directories.first,
-              )
-              .name
-              .toUpperCase();
+    if (directories.isEmpty) {
+      return const Text('NO DIRECTORY');
+    }
+
+    final selectedDirectory = directories.where((d) => d.id == selectedId);
+
+    final label = selectedDirectory.isNotEmpty
+        ? selectedDirectory.first.name.toUpperCase()
+        : directories.first.name.toUpperCase();
 
     return Text(
       'DIRECTORY: $label',

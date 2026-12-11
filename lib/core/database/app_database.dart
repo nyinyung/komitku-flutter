@@ -19,13 +19,13 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (m) async {
       await m.createAll();
 
-      final CleaningId = await into(directoryTable).insert(DirectoryTableCompanion.insert(name: 'Cleaning'));
+      final cleaningId = await into(directoryTable).insert(DirectoryTableCompanion.insert(name: 'Cleaning'));
 
       await batch((b) {
         b.insertAll(taskTable, [
-          TaskTableCompanion.insert(title: 'Making the Bed', directoryId: CleaningId),
-          TaskTableCompanion.insert(title: 'Mashing Clothes', directoryId: CleaningId),
-          TaskTableCompanion.insert(title: 'Cleaning the Floor', directoryId: CleaningId),
+          TaskTableCompanion.insert(title: 'Making the Bed', directoryId: cleaningId),
+          TaskTableCompanion.insert(title: 'Mashing Clothes', directoryId: cleaningId),
+          TaskTableCompanion.insert(title: 'Cleaning the Floor', directoryId: cleaningId),
         ]);
       });
     },

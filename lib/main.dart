@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:komitku/features/checklist/presentation/screens/home_screen.dart';
+import 'package:komitku/features/checklist/presentation/screens/lock_screen.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/checklist/presentation/widgets/app_background.dart';
@@ -23,7 +23,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.dark,
       themeMode: ThemeMode.dark,
       builder: (context, child) => AppBackground(child: child!),
-      home: const Scaffold(body: HomeScreen()),
+      home: const Scaffold(body: LockScreen()),
     );
   }
 }

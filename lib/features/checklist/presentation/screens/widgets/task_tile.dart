@@ -31,7 +31,10 @@ class TaskTile extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
@@ -57,7 +60,11 @@ class TaskTile extends ConsumerWidget {
             ),
             trailing: IconButton(
               onPressed: () => _showEditDialog(context, notifier),
-              icon: const Icon(Icons.edit_outlined, color: Colors.white60, size: 18),
+              icon: const Icon(
+                Icons.edit_outlined,
+                color: Colors.white60,
+                size: 18,
+              ),
             ),
           ),
         ),
@@ -65,7 +72,10 @@ class TaskTile extends ConsumerWidget {
     );
   }
 
-  Future<void> _showEditDialog(BuildContext context, TaskNotifier notifier) async {
+  Future<void> _showEditDialog(
+    BuildContext context,
+    TaskNotifier notifier,
+  ) async {
     final controller = TextEditingController(text: task.title);
     final result = await showDialog<String>(
       context: context,

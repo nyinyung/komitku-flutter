@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../notifiers/directory_provider.dart';
+import '../../notifiers/category_provider.dart';
 import '../../notifiers/task_provider.dart';
 
 class QuickInput extends ConsumerStatefulWidget {
@@ -26,10 +27,15 @@ class _QuickInputState extends ConsumerState<QuickInput> {
   void _submit() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    
+
+    final directories = ref.read(directoryProvider);
+    if (directories.isEmpty) return;
+
     final selected = ref.read(selectedDirectoryProvider);
-    final target = selected ?? ref.read(directoryProvider).first.id;
+    final target = selected ?? directories.first.id;
+
     ref.read(taskProvider.notifier).addTask(text, target);
+
     _controller.clear();
     _focus.requestFocus();
   }
@@ -51,7 +57,10 @@ class _QuickInputState extends ConsumerState<QuickInput> {
               child: TextField(
                 controller: _controller,
                 focusNode: _focus,
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5),
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 13.5,
+                ),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
                 decoration: const InputDecoration(
@@ -63,7 +72,10 @@ class _QuickInputState extends ConsumerState<QuickInput> {
             ),
             IconButton(
               onPressed: _submit,
-              icon: const Icon(Icons.arrow_upward_rounded, color: AppColors.textPrimary),
+              icon: const Icon(
+                Icons.arrow_upward_rounded,
+                color: AppColors.textPrimary,
+              ),
             ),
           ],
         ),

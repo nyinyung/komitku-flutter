@@ -5,6 +5,7 @@ import '../../data/models/task.dart';
 import 'directory_provider.dart';
 import '../../data/repositories/app_repository.dart';
 import 'repository_provider.dart';
+import '../notifiers/category_provider.dart';
 
 class TaskNotifier extends Notifier<List<Task>> {
   AppRepository get _repo => ref.read(repositoryProvider);
@@ -18,10 +19,28 @@ class TaskNotifier extends Notifier<List<Task>> {
     return [];
   }
 
-  void addTask(String title, int directoryId) {
+  Future<void> addTask(String title, int directoryId) async {
     final text = title.trim();
     if (text.isEmpty) return;
-    _repo.addTask(text, directoryId);
+
+    final previousIds = state.map((task) => task.id).toSet();
+
+    await _repo.addTask(text, directoryId);
+
+    final updatedTasks = await _repo.watchTasks().first;
+
+    final newTasks = updatedTasks.where(
+      (task) =>
+          !previousIds.contains(task.id) &&
+          task.title == text &&
+          task.directoryId == directoryId,
+    );
+
+    if (newTasks.isNotEmpty) {
+      ref
+          .read(categoryProvider.notifier)
+          .assignTaskToLastCategory(newTasks.first.id.toString());
+    }
   }
 
   void toogleTask(int id) {
@@ -56,7 +75,12 @@ class TaskNotifier extends Notifier<List<Task>> {
     state = [
       for (final task in state)
         if (directoryId == null || task.directoryId == directoryId)
-          Task(id: task.id, title: task.title, directoryId: task.directoryId, isDone: false)
+          Task(
+            id: task.id,
+            title: task.title,
+            directoryId: task.directoryId,
+            isDone: false,
+          )
         else
           task,
     ];
@@ -69,10 +93,14 @@ final taskProvider = NotifierProvider<TaskNotifier, List<Task>>(
 
 final filteredTaskProvider = Provider<List<Task>>((ref) {
   final tasks = ref.watch(taskProvider);
+  final directories = ref.watch(directoryProvider);
   final selectedId = ref.watch(selectedDirectoryProvider);
 
-  if (selectedId == null) return tasks;
-  return tasks.where((t) => t.directoryId == selectedId).toList();
+  final targetId = selectedId ?? directories.firstOrNull?.id;
+
+  if (targetId == null) return [];
+
+  return tasks.where((t) => t.directoryId == targetId).toList();
 });
 
 final progressProvider = Provider<double>((ref) {

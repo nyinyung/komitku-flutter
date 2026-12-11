@@ -6,7 +6,12 @@ import '../notifiers/task_provider.dart';
 import 'widgets/directory_list.dart';
 import 'widgets/progress_header.dart';
 import 'widgets/quick_input.dart';
-import 'widgets/task_tile.dart';
+import 'widgets/draggable_task_tile.dart';
+
+import '../notifiers/category_provider.dart';
+
+import '../widgets/category_header.dart';
+import '../widgets/category_section.dart';
 
 class HomeScreen extends ConsumerWidget {
   // Perbaikan penamaan konstruktor dari 'const new' menjadi 'const HomeScreen'
@@ -14,6 +19,17 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(taskProvider, (previous, next) {
+      if (next.isNotEmpty) {
+        ref
+            .read(categoryProvider.notifier)
+            .assignUncategorizedTasks(
+              next.map((task) => task.id.toString()).toList(),
+            );
+      }
+    });
+
+    final categories = ref.watch(categoryProvider).categories;
     final tasks = ref.watch(filteredTaskProvider);
     final directories = ref.watch(directoryProvider);
 
@@ -22,39 +38,45 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.transparent, // Menyesuaikan dengan latar belakang AppBackground
+      backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // Mencegah error overflow saat viewport terlalu kecil
-            if (constraints.maxHeight < 150 || constraints.maxWidth < 100) {
-              return const SizedBox.shrink();
-            }
+        child: Column(
+          children: [
+            // HEADER TETAP
+            const ProgressHeader(),
 
-            return Column(
-              children: [
-                // Menggunakan const agar widget header statis tidak ikut rebuild
-                const ProgressHeader(),
-                const DirectoryList(),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: tasks.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'No tasks yet',
-                            style: TextStyle(color: Colors.white70, fontSize: 13),
-                          ),
-                        )
-                      : ListView.builder(
-                          itemCount: tasks.length,
-                          itemBuilder: (context, index) =>
-                              TaskTile(task: tasks[index]),
-                        ),
-                ),
-                const QuickInput(),
-              ],
-            );
-          },
+            // BODY SCROLLABLE
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  const DirectoryList(),
+
+                  const SizedBox(height: 16),
+
+                  ...categories.map((category) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CategoryHeader(category: category),
+
+                        CategoryTaskList(tasks: tasks, category: category),
+
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  }),
+
+                  const CategorySection(),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+
+            // QUICK INPUT TETAP DI BAWAH
+            const QuickInput(),
+          ],
         ),
       ),
     );
