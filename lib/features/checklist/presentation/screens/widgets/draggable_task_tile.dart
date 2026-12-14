@@ -1,23 +1,17 @@
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/task.dart';
-import '../../notifiers/category_provider.dart';
 import 'task_tile.dart';
 
 class DraggableTaskTile extends StatelessWidget {
-  const DraggableTaskTile({
-    super.key,
-    required this.task,
-  });
+  const DraggableTaskTile({super.key, required this.task});
 
   final Task task;
 
   @override
   Widget build(BuildContext context) {
-    return LongPressDraggable<String>(
-      data: task.id.toString(),
+    return LongPressDraggable<int>(
+      data: task.id,
       delay: const Duration(milliseconds: 150),
 
       feedback: Material(
@@ -41,38 +35,28 @@ class DraggableTaskTile extends StatelessWidget {
         ),
       ),
 
-      childWhenDragging: Opacity(
-        opacity: 0.25,
-        child: TaskTile(task: task),
-      ),
+      childWhenDragging: Opacity(opacity: 0.25, child: TaskTile(task: task)),
 
       child: TaskTile(task: task),
     );
   }
 }
 
-class CategoryTaskList extends ConsumerWidget {
+class CategoryTaskList extends StatelessWidget {
   const CategoryTaskList({
     super.key,
     required this.tasks,
-    this.category,
+    required this.categoryId,
   });
 
   final List<Task> tasks;
-
-  // null berarti task yang belum memiliki kategori.
-  final String? category;
+  final int? categoryId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categoryState = ref.watch(categoryProvider);
-
-    final filteredTasks = tasks.where((task) {
-      final assignedCategory =
-          categoryState.taskCategories[task.id.toString()];
-
-      return assignedCategory == category;
-    }).toList();
+  Widget build(BuildContext context) {
+    final filteredTasks = tasks
+        .where((task) => task.categoryId == categoryId)
+        .toList();
 
     if (filteredTasks.isEmpty) {
       return const Padding(
@@ -88,10 +72,7 @@ class CategoryTaskList extends ConsumerWidget {
 
     return Column(
       children: filteredTasks.map((task) {
-        return DraggableTaskTile(
-          key: ValueKey(task.id),
-          task: task,
-        );
+        return DraggableTaskTile(key: ValueKey(task.id), task: task);
       }).toList(),
     );
   }

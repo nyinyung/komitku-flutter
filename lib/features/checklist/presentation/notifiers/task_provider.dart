@@ -5,7 +5,6 @@ import '../../data/models/task.dart';
 import 'directory_provider.dart';
 import '../../data/repositories/app_repository.dart';
 import 'repository_provider.dart';
-import '../notifiers/category_provider.dart';
 
 class TaskNotifier extends Notifier<List<Task>> {
   AppRepository get _repo => ref.read(repositoryProvider);
@@ -23,24 +22,7 @@ class TaskNotifier extends Notifier<List<Task>> {
     final text = title.trim();
     if (text.isEmpty) return;
 
-    final previousIds = state.map((task) => task.id).toSet();
-
     await _repo.addTask(text, directoryId);
-
-    final updatedTasks = await _repo.watchTasks().first;
-
-    final newTasks = updatedTasks.where(
-      (task) =>
-          !previousIds.contains(task.id) &&
-          task.title == text &&
-          task.directoryId == directoryId,
-    );
-
-    if (newTasks.isNotEmpty) {
-      ref
-          .read(categoryProvider.notifier)
-          .assignTaskToLastCategory(newTasks.first.id.toString());
-    }
   }
 
   void toogleTask(int id) {
@@ -79,6 +61,7 @@ class TaskNotifier extends Notifier<List<Task>> {
             id: task.id,
             title: task.title,
             directoryId: task.directoryId,
+            categoryId: task.categoryId,
             isDone: false,
           )
         else

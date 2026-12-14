@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../notifiers/directory_provider.dart';
-import '../../notifiers/category_provider.dart';
 import '../../notifiers/task_provider.dart';
 
 class QuickInput extends ConsumerStatefulWidget {

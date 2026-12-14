@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/models/task_category.dart';
 import '../notifiers/category_provider.dart';
 
 class CategoryHeader extends ConsumerWidget {
   const CategoryHeader({super.key, required this.category});
 
-  final String category;
+  final TaskCategory category;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(categoryProvider.notifier);
-
-    return DragTarget<String>(
+    return DragTarget<int>(
       onWillAcceptWithDetails: (details) => true,
       onAcceptWithDetails: (details) {
-        notifier.moveTask(details.data, category);
+        ref.read(categoryProvider.notifier).moveTask(details.data, category.id);
       },
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
@@ -32,29 +31,32 @@ class CategoryHeader extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onLongPress: () {
-                    _deleteCategory(context, notifier);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      category,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    category.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
+
               IconButton(
-                onPressed: () {
-                  _editCategory(context, notifier);
-                },
+                onPressed: () => _editCategory(context, ref),
                 icon: const Icon(
                   Icons.edit_outlined,
+                  color: Colors.white60,
+                  size: 18,
+                ),
+              ),
+
+              IconButton(
+                onPressed: () => _deleteCategory(context, ref),
+                icon: const Icon(
+                  Icons.delete_outline,
                   color: Colors.white60,
                   size: 18,
                 ),
@@ -66,17 +68,14 @@ class CategoryHeader extends ConsumerWidget {
     );
   }
 
-  Future<void> _editCategory(
-    BuildContext context,
-    CategoryNotifier notifier,
-  ) async {
-    final controller = TextEditingController(text: category);
+  Future<void> _editCategory(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController(text: category.name);
 
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Edit Category'),
-        content: TextField(controller: controller),
+        content: TextField(controller: controller, autofocus: true),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -93,20 +92,19 @@ class CategoryHeader extends ConsumerWidget {
     controller.dispose();
 
     if (result != null && result.trim().isNotEmpty) {
-      notifier.editCategory(category, result.trim());
+      await ref
+          .read(categoryProvider.notifier)
+          .editCategory(category.id, result.trim());
     }
   }
 
-  Future<void> _deleteCategory(
-    BuildContext context,
-    CategoryNotifier notifier,
-  ) async {
+  Future<void> _deleteCategory(BuildContext context, WidgetRef ref) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Category?'),
         content: Text(
-          'Delete "$category"? Tasks will return to Uncategorized.',
+          'Delete "${category.name}"? Tasks will return to Uncategorized.',
         ),
         actions: [
           TextButton(
@@ -122,7 +120,7 @@ class CategoryHeader extends ConsumerWidget {
     );
 
     if (confirm == true) {
-      notifier.deleteCategory(category);
+      await ref.read(categoryProvider.notifier).deleteCategory(category.id);
     }
   }
 }
