@@ -215,4 +215,16 @@ class DriftAppRepository implements AppRepository {
       });
     await query.go();
   }
+
+  @override
+  Future<void> resetAllTask(int? directoryId) async {
+    final query = _db.update(_db.taskTable)
+      ..where(
+        (tbl) => directoryId == null
+            ? const Constant(true)
+            : tbl.directoryId.equals(directoryId),
+      );
+
+    await query.write(const TaskTableCompanion(isDone: Value(false)));
+  }
 }

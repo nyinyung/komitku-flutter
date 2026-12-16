@@ -53,20 +53,8 @@ class TaskNotifier extends Notifier<List<Task>> {
     state = state.where((t) => t.directoryId != directoryId).toList();
   }
 
-  void resetAllTask(int? directoryId) {
-    state = [
-      for (final task in state)
-        if (directoryId == null || task.directoryId == directoryId)
-          Task(
-            id: task.id,
-            title: task.title,
-            directoryId: task.directoryId,
-            categoryId: task.categoryId,
-            isDone: false,
-          )
-        else
-          task,
-    ];
+  Future<void> resetAllTask(int? directoryId) async {
+    await _repo.resetAllTask(directoryId);
   }
 }
 

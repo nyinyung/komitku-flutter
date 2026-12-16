@@ -25,4 +25,5 @@ abstract class AppRepository {
   Future<void> moveTask(int id, int directoryId);
   Future<void> deleteTask(int id);
   Future<void> clearDone(int? directoryId);
+  Future<void> resetAllTask(int? directoryId);
 }
